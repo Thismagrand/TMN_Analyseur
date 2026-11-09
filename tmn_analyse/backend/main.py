@@ -38,7 +38,7 @@ def analyser_fichier(chemin: str):
         score = detection.detection_score
 
         if(score > 0.5):
-            print(top_class, score)
+            print(detection)
 
 
 @app.post("/analyserChauvesouris")
