@@ -1,0 +1,14 @@
+clip_filter: null
+description: Donnees TMN pre-annotees
+name: train_tmn
+sound_event_filter: null
+sound_event_transforms: []
+sources:
+- annotations_dir: C:\Users\Grand\Desktop\Entrepriseecole\Data TMN\Data prepare\annotations_train
+  audio_dir: C:\Users\Grand\Desktop\Entrepriseecole\Data TMN\Data prepare\audio
+  description: Donnees TMN pre-annotees
+  filter:
+    exclude_issues: true
+    only_annotated: true
+  format: batdetect2
+  name: train_tmn

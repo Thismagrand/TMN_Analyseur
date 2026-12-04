@@ -1,0 +1,207 @@
+model:
+  samplerate: 256000
+  architecture:
+    name: UNetBackbone
+    input_height: 128
+    in_channels: 1
+    encoder:
+      layers:
+      - name: FreqCoordConvDown
+        out_channels: 32
+        kernel_size: 3
+        pad_size: 1
+      - name: FreqCoordConvDown
+        out_channels: 64
+        kernel_size: 3
+        pad_size: 1
+      - name: LayerGroup
+        layers:
+        - name: FreqCoordConvDown
+          out_channels: 128
+          kernel_size: 3
+          pad_size: 1
+        - name: ConvBlock
+          out_channels: 256
+          kernel_size: 3
+          pad_size: 1
+    bottleneck:
+      channels: 256
+      frequency_aggregation:
+        name: VerticalConv
+        channels: 256
+      layers:
+      - name: SelfAttention
+        attention_channels: 256
+        temperature: 1.0
+    decoder:
+      layers:
+      - name: FreqCoordConvUp
+        out_channels: 64
+        kernel_size: 3
+        pad_size: 1
+        up_mode: bilinear
+        up_scale:
+        - 2
+        - 2
+      - name: FreqCoordConvUp
+        out_channels: 32
+        kernel_size: 3
+        pad_size: 1
+        up_mode: bilinear
+        up_scale:
+        - 2
+        - 2
+      - name: LayerGroup
+        layers:
+        - name: FreqCoordConvUp
+          out_channels: 32
+          kernel_size: 3
+          pad_size: 1
+          up_mode: bilinear
+          up_scale:
+          - 2
+          - 2
+        - name: ConvBlock
+          out_channels: 32
+          kernel_size: 3
+          pad_size: 1
+  preprocess:
+    audio_transforms: []
+    spectrogram_transforms:
+    - name: pcen
+      time_constant: 0.4
+      gain: 0.98
+      bias: 2.0
+      power: 0.5
+    - name: spectral_mean_subtraction
+    stft:
+      window_duration: 0.002
+      window_overlap: 0.75
+      window_fn: hann
+    frequencies:
+      max_freq: 120000
+      min_freq: 10000
+    size:
+      name: resize_spec
+      height: 128
+      resize_factor: 0.5
+  postprocess:
+    nms_kernel_size: 9
+    detection_threshold: 0.01
+    classification_threshold: 0.1
+    top_k_per_sec: 100
+training:
+  compile_model: false
+  train_loader:
+    batch_size: 8
+    shuffle: false
+    augmentations:
+      enabled: true
+      audio:
+      - name: mix_audio
+        probability: 0.2
+        min_weight: 0.3
+        max_weight: 0.7
+      - name: add_echo
+        probability: 0.2
+        max_delay: 0.005
+        min_weight: 0.0
+        max_weight: 1.0
+      spectrogram:
+      - name: scale_volume
+        probability: 0.2
+        min_scaling: 0.0
+        max_scaling: 2.0
+      - name: warp
+        probability: 0.2
+        delta: 0.04
+      - name: mask_time
+        probability: 0.2
+        max_perc: 0.05
+        max_masks: 3
+      - name: mask_freq
+        probability: 0.2
+        max_perc: 0.1
+        max_masks: 3
+        mask_heatmaps: false
+    clipping_strategy:
+      name: whole_audio_padded
+      chunk_size: 0.256
+  val_loader:
+    clipping_strategy:
+      name: whole_audio_padded
+      chunk_size: 0.256
+  optimizer:
+    name: adam
+    learning_rate: 0.001
+  scheduler:
+    name: cosine_annealing
+    t_max: 200
+    eta_min: 0.0
+  loss:
+    detection:
+      weight: 1.0
+      focal:
+        beta: 4.0
+        alpha: 2.0
+    size:
+      weight: 0.1
+    classification:
+      weight: 2.0
+      focal:
+        beta: 4.0
+        alpha: 2.0
+  trainer:
+    accelerator: auto
+    accumulate_grad_batches: 1
+    deterministic: true
+    check_val_every_n_epoch: 1
+    devices: auto
+    enable_checkpointing: true
+    max_epochs: 200
+  labels:
+    sigma: 2.0
+  validation:
+    tasks:
+    - prefix: detection
+      ignore_start_end: 0.01
+      affinity:
+        name: time_affinity
+        position: start
+        max_distance: 0.01
+      affinity_threshold: 0.0
+      strict_match: true
+      name: sound_event_detection
+      metrics:
+      - name: average_precision
+        label: average_precision
+        ignore_non_predictions: true
+      plots: []
+    - prefix: classification
+      ignore_start_end: 0.01
+      affinity:
+        name: time_affinity
+        position: start
+        max_distance: 0.01
+      affinity_threshold: 0.0
+      strict_match: true
+      name: sound_event_classification
+      metrics:
+      - name: average_precision
+        ignore_non_predictions: true
+        ignore_generic: true
+        label: average_precision
+      plots: []
+      include_generics: true
+  checkpoints:
+    checkpoint_dir: outputs\checkpoints
+    mode: max
+    save_top_k: 1
+    save_weights_only: true
+    save_last: link
+    every_n_epochs: 1
+audio:
+  samplerate: 256000
+  resample:
+    enabled: true
+    method: poly

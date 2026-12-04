@@ -1,0 +1,98 @@
+classification_targets:
+- assign_tags:
+  - key: soundevent:class
+    value: EPFU
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: EPFU
+  name: epfu
+- assign_tags:
+  - key: soundevent:class
+    value: LABO
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: LABO
+  name: labo
+- assign_tags:
+  - key: soundevent:class
+    value: LACI
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: LACI
+  name: laci
+- assign_tags:
+  - key: soundevent:class
+    value: LANO
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: LANO
+  name: lano
+- assign_tags:
+  - key: soundevent:class
+    value: MYLE
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: MYLE
+  name: myle
+- assign_tags:
+  - key: soundevent:class
+    value: MYLU
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: MYLU
+  name: mylu
+- assign_tags:
+  - key: soundevent:class
+    value: MYSE
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: MYSE
+  name: myse
+- assign_tags:
+  - key: soundevent:class
+    value: PESU
+  match_if:
+    name: has_all_tags
+    tags:
+    - key: soundevent:class
+      value: PESU
+  name: pesu
+detection_target:
+  assign_tags:
+  - key: soundevent:class
+    value: Bat
+  match_if:
+    conditions:
+    - name: has_tag
+      tag:
+        key: soundevent:call_type
+        value: Echolocation
+    - condition:
+        name: has_tag
+        tag:
+          key: soundevent:class
+          value: Unknown
+      name: not
+    name: all_of
+  name: bat
+roi:
+  default:
+    anchor: bottom-left
+    frequency_scale: 0.0011636363636363637
+    name: anchor_bbox
+    time_scale: 1000.0
+  overrides: {}
