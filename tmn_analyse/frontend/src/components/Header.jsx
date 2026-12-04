@@ -29,6 +29,7 @@ function Header() {
               <Link to='/RedirPageBirdnet'><nav className='hover:text-amber-700 cursor-pointer flex items-center space-x-5 '> <img src="src\assets\birdnet-logo-circle.png" alt="" className='w-24' /><p>Birdnet</p></nav></Link>
               <Link to='/RedirPageOpenbat'><nav className='hover:text-amber-700 cursor-pointer flex items-center space-x-5 mb-5'><img src="src\assets\OG-TW_Grande-CS-brune_BrockFenton.jpg" alt="" className='w-24 rounded-4xl' /><p>BatDetect</p></nav></Link>
               <Link to='/RedirPageMega'><nav className='hover:text-amber-700 cursor-pointer flex items-center space-x-5'><img src="src\assets\raccoon.jpg" alt="" className='w-24 rounded-4xl' /><p>MegaDetector</p></nav></Link>
+              <Link to='/RedirPageMega'><nav className='hover:text-amber-700 cursor-pointer flex items-center space-x-5'><img src="src\assets\raccoon.jpg" alt="" className='w-24 rounded-4xl' /><p>AccueilAdmin</p></nav></Link>
             </div>
           }
         </div>

@@ -6,6 +6,7 @@ import PageBirdnet from "./pages/Birnet";
 import PageOpenbat from "./pages/Openbat";
 import PageMegaDetector from "./pages/MegaDetector";
 import PageAccueil from "./pages/Accueil";
+import PageAccueilAdmin from "./pages_administration/Accueil";
 
 function App() {
 
@@ -20,6 +21,7 @@ function App() {
             <Route path="/RedirPageBirdnet" element={<PageBirdnet />} />
             <Route path="/RedirPageOpenbat" element={<PageOpenbat />} />
             <Route path="/RedirPageMega" element={<PageMegaDetector />} />
+            <Route path="/indexAdmin" element={<PageAccueilAdmin />} />
           </Route>
         </Routes>
       </main>
